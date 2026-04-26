@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AutoServ CRM — Live</title>
+<style>
+:root{
+  --green:#1D9E75;--green-d:#0F6E56;--green-l:#E1F5EE;--green-t:#085041;
+  --amber:#EF9F27;--amber-l:#FAEEDA;--amber-t:#854F0B;
+  --red:#E24B4A;--red-l:#FCEBEB;--red-t:#A32D2D;
+  --blue:#378ADD;--blue-l:#E6F1FB;--blue-t:#185FA5;
+  --gray-l:#F1EFE8;--gray-t:#5F5E5A;
+  --bg:#F7F7F5;--surface:#fff;--border:rgba(0,0,0,0.09);
+  --text:#1a1a18;--muted:#6b6b68;--hint:#9b9b98;
+  --r:8px;--rl:12px;--font:'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;}
+.app{display:flex;height:100vh;overflow:hidden;}
+/* SIDEBAR */
+.sidebar{width:212px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+.logo{padding:16px;border-bottom:1px solid var(--border);}
+.logo-title{font-size:15px;font-weight:700;color:var(--text);}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.nav-group{font-size:10px;font-weight:700;color:var(--hint);padding:14px 16px 4px;letter-spacing:.08em;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:13px;color:var(--muted);cursor:pointer;border-left:2px solid transparent;transition:all .15s;}
+.nav-item:hover{background:var(--bg);color:var(--text);}
+.nav-item.active{background:var(--green-l);color:var(--green-t);border-left-color:var(--green);font-weight:600;}
+.nav-spacer{flex:1;}
+.nav-bottom{border-top:1px solid var(--border);}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:12px;}
+.page-title{font-size:15px;font-weight:700;flex:1;}
+.search-wrap{position:relative;}
+.search-wrap input{padding:7px 12px 7px 32px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);font-size:13px;width:240px;outline:none;font-family:var(--font);color:var(--text);}
+.search-wrap input:focus{border-color:var(--green);background:#fff;}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--hint);font-size:13px;}
+.search-drop{position:absolute;top:38px;left:0;width:320px;background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:0 4px 20px rgba(0,0,0,.1);z-index:200;display:none;max-height:300px;overflow-y:auto;}
+.sr-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);}
+.sr-item:last-child{border-bottom:none;}
+.sr-item:hover{background:var(--bg);}
+.sr-name{font-size:13px;font-weight:600;}
+.sr-meta{font-size:11px;color:var(--muted);}
+.content{flex:1;overflow-y:auto;padding:20px;}
+/* BUTTONS */
+.btn{padding:7px 14px;font-size:13px;border-radius:var(--r);cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font);font-weight:500;transition:all .15s;white-space:nowrap;}
+.btn:hover{background:var(--bg);}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.btn-p{background:var(--green);color:#fff;border-color:var(--green);}
+.btn-p:hover{background:var(--green-d);}
+.btn-ai{background:linear-gradient(135deg,#1D9E75,#185FA5);color:#fff;border:none;}
+.btn-ai:hover{opacity:.88;}
+.btn-red{background:var(--red-l);color:var(--red-t);border-color:var(--red);}
+.btn-amber{background:var(--amber-l);color:var(--amber-t);border-color:var(--amber);}
+.btn-sm{padding:4px 10px;font-size:12px;}
+/* BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600;}
+.b-green{background:var(--green-l);color:var(--green-t);}
+.b-amber{background:var(--amber-l);color:var(--amber-t);}
+.b-red{background:var(--red-l);color:var(--red-t);}
+.b-blue{background:var(--blue-l);color:var(--blue-t);}
+.b-gray{background:var(--gray-l);color:var(--gray-t);}
+.b-teal{background:#E1F5EE;color:#085041;}
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:16px;}
+.card-header{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg);}
+.card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.card-body{padding:16px;}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px;}
+.stat-label{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:4px;}
+.stat-val{font-size:26px;font-weight:800;line-height:1;}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;padding:9px 14px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);background:var(--bg);}
+td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafaf8;}
+/* VIEWS */
+.view{display:none;}
+.view.active{display:block;}
+/* PIPELINE */
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+.pipe-col{background:var(--bg);border-radius:var(--rl);padding:12px;}
+.pipe-col-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.pipe-cnt{background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:1px 8px;font-size:11px;}
+.pipe-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s,box-shadow .15s;}
+.pipe-card:hover{border-color:var(--green);box-shadow:0 2px 8px rgba(29,158,117,.12);}
+.pipe-card-name{font-size:13px;font-weight:600;}
+.pipe-card-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.pipe-card-tag{margin-top:6px;}
+/* CALL ROW */
+.call-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);}
+.call-row:last-child{border-bottom:none;}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--green-t);flex-shrink:0;}
+.call-info{flex:1;}
+.call-name{font-weight:600;font-size:13px;}
+.call-meta{font-size:11px;color:var(--muted);margin-top:1px;}
+/* BAR */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.bar-lbl{width:110px;color:var(--muted);text-align:right;font-size:12px;}
+.bar-track{flex:1;background:var(--bg);border-radius:4px;height:10px;overflow:hidden;}
+.bar-fill{height:10px;border-radius:4px;background:var(--green);}
+.bar-val{width:70px;font-weight:600;font-size:12px;}
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.form-full{margin-bottom:10px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+.fg input,.fg select,.fg textarea{padding:8px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-family:var(--font);color:var(--text);background:var(--surface);outline:none;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--green);}
+.fg textarea{height:72px;resize:none;}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;z-index:1000;}
+.modal-bg.open{display:flex;}
+.modal-box{background:var(--surface);border-radius:var(--rl);padding:24px;width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.18);}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+/* AI CHAT */
+.ai-msgs{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:120px;max-height:400px;overflow-y:auto;}
+.ai-msg{padding:10px 13px;border-radius:var(--rl);font-size:13px;line-height:1.65;max-width:86%;}
+.ai-msg.bot{background:var(--bg);border:1px solid var(--border);align-self:flex-start;}
+.ai-msg.user{background:var(--green);color:#fff;align-self:flex-end;}
+.ai-msg.typing{color:var(--hint);font-style:italic;align-self:flex-start;background:var(--bg);border:1px solid var(--border);}
+.ai-input-row{padding:10px 14px;border-top:1px solid var(--border);display:flex;gap:8px;}
+.ai-input-row input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;outline:none;font-family:var(--font);}
+.ai-input-row input:focus{border-color:var(--green);}
+.ai-quickbtns{padding:0 14px 12px;display:flex;gap:7px;flex-wrap:wrap;}
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a18;color:#fff;padding:11px 18px;border-radius:var(--r);font-size:13px;z-index:9999;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;max-width:320px;}
+.toast.show{opacity:1;transform:translateY(0);}
+/* SETUP */
+.setup-step{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.setup-step:last-child{border-bottom:none;}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--green-l);color:var(--green-t);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;}
+.step-body{flex:1;}
+.step-title{font-weight:700;font-size:13px;margin-bottom:4px;}
+.step-desc{font-size:12px;color:var(--muted);line-height:1.7;}
+.step-desc code{background:var(--bg);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:12px;}
+/* BANNER */
+.banner{border-radius:var(--rl);padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:14px;}
+.banner-warn{background:var(--amber-l);border:1px solid var(--amber);}
+.banner-ok{background:var(--green-l);border:1px solid var(--green);}
+.banner-err{background:var(--red-l);border:1px solid var(--red);}
+/* LOADER */
+.loader{display:inline-block;width:16px;height:16px;border:2px solid var(--green-l);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.pulsing{animation:pulse 1.2s infinite;}
+/* INVOICE */
+.inv-grid{display:grid;grid-template-columns:1fr 1fr;}
+.inv-col{padding:12px 16px;}
+.inv-col:first-child{border-right:1px solid var(--border);}
+.inv-field{display:flex;justify-content:space-between;padding:3px 0;font-size:13px;}
+.inv-field .lbl{color:var(--muted);}
+.inv-total{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-weight:800;font-size:15px;}
+/* FILTER CHIPS */
+.filter-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.chip{padding:5px 12px;border-radius:100px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:all .15s;}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green);}
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-icon{font-size:36px;margin-bottom:10px;}
+.empty-text{font-size:14px;}
+/* RESPONSIVE */
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr);}.pipeline{grid-template-columns:repeat(2,1fr);}.two-col{grid-template-columns:1fr;}.sidebar{width:180px;}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo"><div class="logo-title">🔧 AutoServ CRM</div><div class="logo-sub" id="dealership-name">Hyderabad</div></div>
+  <div class="nav-group">Main</div>
+  <div class="nav-item" onclick="nav('dashboard',this)"><span>📊</span> Dashboard</div>
+  <div class="nav-item" onclick="nav('customers',this)"><span>👤</span> Customers</div>
+  <div class="nav-item" onclick="nav('jobs',this)"><span>⚙️</span> Service Jobs</div>
+  <div class="nav-item" onclick="nav('appointments',this)"><span>📅</span> Appointments</div>
+  <div class="nav-item" onclick="nav('reminders',this)"><span>🔔</span> Reminders</div>
+  <div class="nav-group">Leads & Calling</div>
+  <div class="nav-item active" onclick="nav('leads',this)"><span>🎯</span> Leads</div>
+  <div class="nav-item" onclick="nav('caller',this)"><span>📞</span> Caller Queue</div>
+  <div class="nav-group">Finance</div>
+  <div class="nav-item" onclick="nav('invoices',this)"><span>🧾</span> Invoices</div>
+  <div class="nav-item" onclick="nav('reports',this)"><span>📈</span> Reports</div>
+  <div class="nav-item" onclick="nav('templates',this)"><span>💬</span> WA Templates</div>
+  <div class="nav-spacer"></div>
+  <div class="nav-bottom">
+    <div class="nav-item" onclick="nav('settings',this)"><span>⚙️</span> Settings</div>
+    <div class="nav-item" onclick="nav('assistant',this)"><span>✨</span> AI Assistant</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Leads</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="gsearch" placeholder="Search customers, leads, plates..." oninput="liveSearch(this.value)" autocomplete="off"/>
+      <div class="search-drop" id="search-drop"></div>
+    </div>
+    <div id="conn-status" style="font-size:11px;color:var(--muted);">⚪ Not connected</div>
+    <button class="btn btn-ai btn-sm" onclick="aiPrompt('Give me today\'s AutoServ service bay summary: urgent jobs, hot leads to call, overdue follow-ups, and top revenue drivers')">✨ Daily Brief</button>
+  </div>
+
+  <div class="content" id="content">
+
+    <!-- ======= LEADS ======= -->
+    <div class="view active" id="view-leads">
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-label">Total Leads</div><div class="stat-val" id="s-total-leads">—</div><div class="stat-sub">All pipeline</div></div>
+        <div class="stat"><div class="stat-label">Hot Leads</div><div class="stat-val" id="s-hot-leads" style="color:var(--red)">—</div><div class="stat-sub">Call today</div></div>
+        <div class="stat"><div class="stat-label">Converted</div><div class="stat-val" id="s-conv-leads" style="color:var(--green)">—</div><div class="stat-sub">This month</div></div>
+        <div class="stat"><div class="stat-label">In Queue</div><div class="stat-val" id="s-queue">0</div><div class="stat-sub">Ready to call</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Lead Pipeline</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ai btn-sm" onclick="aiPrioritiseLeads()">✨ AI Prioritise</button>
+            <button class="btn btn-p btn-sm" onclick="openModal('add-lead')">+ Add Lead</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:12px;">
+          <div class="pipeline" id="pipeline-board">
+            <div class="pipe-col"><div class="pipe-col-hdr"><span>New Enquiry</span><span class="pipe-cnt" id="pc-new">0</span></div><div id="pipe-new" class="pipe-col-body"></div></div>
+            <div class="pipe-col"><div class="pipe-col-hdr"><span>Contacted</span><span class="pipe-cnt" id="pc-contacted">0</span></div><div id="pipe-contacted" class="pipe-col-body"></div></div>
+            <div class="pipe-col"><div class="pipe-col-hdr"><span>Appt Set</span><span class="pipe-cnt" id="pc-appt">0</span></div><div id="pipe-appt" class="pipe-col-body"></div></div>
+            <div class="pipe-col"><div class="pipe-col-hdr"><span>Converted</span><span class="pipe-cnt" id="pc-converted">0</span></div><div id="pipe-converted" class="pipe-col-body"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">All Leads</span></div>
+        <div id="leads-table-wrap"><div class="empty"><div class="empty-icon">🎯</div><div class="empty-text">Loading leads…</div></div></div>
+      </div>
+    </div>
+
+    <!-- ======= CALLER QUEUE ======= -->
+    <div class="view" id="view-caller">
+      <div id="exotel-warn" class="banner banner-warn">
+        <span style="font-size:20px;">⚡</span>
+        <div style="flex:1;"><div style="font-weight:700;color:var(--amber-t);">Exotel not connected — calls are logged only</div><div style="font-size:12px;color:var(--amber-t);opacity:.8;">Go to Settings → Exotel to enable real automated calling</div></div>
+        <button class="btn btn-amber btn-sm" onclick="nav('settings',document.querySelector('.nav-item:nth-last-child(2)'))">Connect →</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-label">In Queue</div><div class="stat-val" id="qs-queue">0</div></div>
+        <div class="stat"><div class="stat-label">Called Today</div><div class="stat-val" id="qs-called">0</div></div>
+        <div class="stat"><div class="stat-label">Answered</div><div class="stat-val" id="qs-answered" style="color:var(--green)">0</div></div>
+        <div class="stat"><div class="stat-label">Appts Booked</div><div class="stat-val" id="qs-appts" style="color:var(--green)">0</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Call Queue</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ai btn-sm" onclick="aiAllScripts()">✨ All Scripts</button>
+              <button class="btn btn-p btn-sm" id="auto-btn" onclick="toggleAuto()">▶ Start Auto</button>
+            </div>
+          </div>
+          <div id="queue-body"><div class="empty"><div class="empty-icon">📞</div><div class="empty-text">Queue is empty<br><small>Add leads from the Leads page</small></div></div></div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Call Log — Today</span></div>
+            <div id="call-log-body"><div class="empty" style="padding:20px;"><div class="empty-text" style="font-size:12px;">No calls yet today</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">✨ AI Script Generator</span></div>
+            <div class="card-body">
+              <div class="fg form-full"><label>Lead name</label><input id="script-name" placeholder="e.g. Vikram Singh"/></div>
+              <div class="fg form-full"><label>Vehicle & service</label><input id="script-detail" placeholder="e.g. Scorpio 2020 · AC service"/></div>
+              <button class="btn btn-ai" style="width:100%;" onclick="genScript()">✨ Generate Call Script</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= DASHBOARD ======= -->
+    <div class="view" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-label">Active Jobs</div><div class="stat-val" id="d-jobs">—</div><div class="stat-sub" id="d-jobs-sub">Loading…</div></div>
+        <div class="stat"><div class="stat-label">Revenue (Month)</div><div class="stat-val" id="d-rev">—</div></div>
+        <div class="stat"><div class="stat-label">Hot Leads</div><div class="stat-val" id="d-leads" style="color:var(--red)">—</div><div class="stat-sub">Call today</div></div>
+        <div class="stat"><div class="stat-label">Overdue Reminders</div><div class="stat-val" id="d-rem">—</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card"><div class="card-header"><span class="card-title">Recent Jobs</span><button class="btn btn-sm" onclick="nav('jobs',null)">View all</button></div><div id="dash-jobs"><div class="empty"><div class="empty-text" style="font-size:12px;">Loading…</div></div></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Overdue Follow-ups</span><button class="btn btn-ai btn-sm" onclick="aiPrompt('Draft WhatsApp follow-up messages for all overdue reminders at AutoServ Hyderabad')">✨ Draft All</button></div><div id="dash-reminders"><div class="empty"><div class="empty-text" style="font-size:12px;">Loading…</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- ======= CUSTOMERS ======= -->
+    <div class="view" id="view-customers">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Customers & Vehicles</span><button class="btn btn-p btn-sm" onclick="openModal('add-customer')">+ Add Customer</button></div>
+        <div id="customers-wrap"><div class="empty"><div class="empty-icon">👤</div><div class="empty-text">Loading customers…</div></div></div>
+      </div>
+    </div>
+
+    <!-- ======= JOBS ======= -->
+    <div class="view" id="view-jobs">
+      <div class="filter-row">
+        <span class="chip on" onclick="filterJobs('all',this)">All</span>
+        <span class="chip" onclick="filterJobs('Urgent',this)">Urgent</span>
+        <span class="chip" onclick="filterJobs('In Progress',this)">In Progress</span>
+        <span class="chip" onclick="filterJobs('Awaiting Parts',this)">Awaiting Parts</span>
+        <span class="chip" onclick="filterJobs('Complete',this)">Complete</span>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Service Jobs</span><button class="btn btn-p btn-sm" onclick="openModal('add-job')">+ New Job</button></div>
+        <div id="jobs-wrap"><div class="empty"><div class="empty-text">Loading…</div></div></div>
+      </div>
+    </div>
+
+    <!-- ======= APPOINTMENTS ======= -->
+    <div class="view" id="view-appointments">
+      <div class="card">
+        <div class="card-header"><span class="card-title" id="appt-date-title">Appointments</span><button class="btn btn-p btn-sm" onclick="openModal('add-appt')">+ Book</button></div>
+        <div id="appts-wrap"><div class="empty"><div class="empty-text">Loading…</div></div></div>
+      </div>
+    </div>
+
+    <!-- ======= REMINDERS ======= -->
+    <div class="view" id="view-reminders">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Follow-up Reminders</span><button class="btn btn-ai btn-sm" onclick="aiPrompt('Draft all overdue WhatsApp follow-up messages for AutoServ Hyderabad customers today')">✨ Draft All</button></div>
+        <div id="reminders-wrap"><div class="empty"><div class="empty-text">Loading…</div></div></div>
+      </div>
+    </div>
+
+    <!-- ======= INVOICES ======= -->
+    <div class="view" id="view-invoices">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Invoices</span><button class="btn btn-p btn-sm" onclick="openModal('add-invoice')">+ New Invoice</button></div>
+          <div id="invoices-wrap"><div class="empty"><div class="empty-text">Loading…</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Monthly Summary</span></div>
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--muted)">Total invoiced</span><strong id="inv-total">—</strong></div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--muted)">Collected</span><strong id="inv-paid" style="color:var(--green)">—</strong></div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;"><span style="color:var(--muted)">Outstanding</span><strong id="inv-pending" style="color:var(--red)">—</strong></div>
+            <div style="margin-top:12px;"><button class="btn btn-ai" style="width:100%;" onclick="aiPrompt('Generate invoice collection follow-up WhatsApp messages for all pending invoices at AutoServ Hyderabad')">✨ Chase Pending</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= REPORTS ======= -->
+    <div class="view" id="view-reports">
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-label">Revenue (Month)</div><div class="stat-val" id="r-rev">—</div></div>
+        <div class="stat"><div class="stat-label">Jobs Completed</div><div class="stat-val" id="r-jobs">—</div></div>
+        <div class="stat"><div class="stat-label">Lead Conversion</div><div class="stat-val" id="r-conv">—</div></div>
+        <div class="stat"><div class="stat-label">Calls Made</div><div class="stat-val" id="r-calls">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Revenue by Job Type</span><button class="btn btn-ai btn-sm" onclick="aiPrompt('Generate a full monthly performance report for AutoServ Hyderabad — revenue by job type, technician performance, lead conversion rate, and 3 recommendations for next month')">✨ Full AI Report</button></div>
+        <div class="card-body" id="reports-bars"><div class="empty"><div class="empty-text">Connect to Google Sheets to see live data</div></div></div>
+      </div>
+    </div>
+
+    <!-- ======= TEMPLATES ======= -->
+    <div class="view" id="view-templates">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+        <button class="btn btn-ai" onclick="aiPrompt('Create 3 new WhatsApp message templates for AutoServ Hyderabad automotive dealership — appointment reminder, job ready for pickup, annual service due. Warm and professional tone.')">✨ Generate New</button>
+      </div>
+      <div id="templates-list">
+        <div class="card" style="padding:0;">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;"><strong style="font-size:13px;">Service Due Reminder</strong><span class="badge b-amber">Service</span></div>
+          <div style="padding:12px 16px;font-size:13px;color:var(--muted);line-height:1.7;background:var(--bg);">Hi {customer_name}, this is AutoServ Hyderabad. Your {vehicle} is due for its {service_type} (approx. {km_due} km). Book your slot — reply YES or call {phone}. We'll take care of the rest! 🔧</div>
+          <div style="padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ai btn-sm" onclick="aiPrompt('Personalise this service due reminder WhatsApp template for a customer — ask me for their name, vehicle, and service due')">✨ Personalise</button><button class="btn btn-ai btn-sm" onclick="aiPrompt('Create a more urgent version of the service due reminder WhatsApp for AutoServ Hyderabad')">✨ Urgent Version</button><button class="btn btn-ai btn-sm" onclick="aiPrompt('Translate the service due reminder WhatsApp template to Telugu for AutoServ Hyderabad')">✨ Telugu</button></div>
+        </div>
+        <div class="card" style="padding:0;margin-top:12px;">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;"><strong style="font-size:13px;">Job Ready for Pickup</strong><span class="badge b-green">Job Update</span></div>
+          <div style="padding:12px 16px;font-size:13px;color:var(--muted);line-height:1.7;background:var(--bg);">Hi {customer_name}, great news! Your {vehicle} ({reg_number}) is ready for pickup at AutoServ. Job: {job_description}. Total: ₹{amount}. Open till 7 PM. See you soon! 🚗</div>
+          <div style="padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ai btn-sm" onclick="aiPrompt('Personalise the job ready for pickup WhatsApp for a customer at AutoServ Hyderabad')">✨ Personalise</button><button class="btn btn-ai btn-sm" onclick="aiPrompt('Translate the job ready for pickup WhatsApp template to Telugu for AutoServ Hyderabad customers')">✨ Telugu</button></div>
+        </div>
+        <div class="card" style="padding:0;margin-top:12px;">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;"><strong style="font-size:13px;">Post-Service Follow-up</strong><span class="badge b-blue">Follow-up</span></div>
+          <div style="padding:12px 16px;font-size:13px;color:var(--muted);line-height:1.7;background:var(--bg);">Hi {customer_name}, thank you for choosing AutoServ! How is your {vehicle} running after the {service_type}? Rate us ⭐⭐⭐⭐⭐ or reply with any concerns. We're here for you! 🙏</div>
+          <div style="padding:10px 16px;"><button class="btn btn-ai btn-sm" onclick="aiPrompt('Personalise the post-service follow-up WhatsApp for a customer at AutoServ Hyderabad')">✨ Personalise</button></div>
+        </div>
+        <div class="card" style="padding:0;margin-top:12px;">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;"><strong style="font-size:13px;">Missed Call Follow-up</strong><span class="badge b-teal">Lead</span></div>
+          <div style="padding:12px 16px;font-size:13px;color:var(--muted);line-height:1.7;background:var(--bg);">Hi {customer_name}, we tried calling you about your {vehicle} {service_type} enquiry. We'd love to help — reply here or call {phone} to book a slot at AutoServ Hyderabad. Available this week! 🔧</div>
+          <div style="padding:10px 16px;"><button class="btn btn-ai btn-sm" onclick="aiPrompt('Personalise the missed call follow-up WhatsApp for a lead at AutoServ Hyderabad')">✨ Personalise</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= SETTINGS ======= -->
+    <div class="view" id="view-settings">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Google Sheets Connection</span></div>
+        <div class="card-body">
+          <div class="setup-step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Create your Google Sheet</div>
+              <div class="step-desc">Go to <strong>sheets.google.com</strong> → Create a new blank sheet → Name it <strong>AutoServ CRM</strong>. Copy the Sheet ID from the URL — it's the long code between /d/ and /edit in the address bar.</div>
+            </div>
+          </div>
+          <div class="setup-step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Set up the Apps Script backend</div>
+              <div class="step-desc">Go to <strong>script.google.com</strong> → New Project → Paste the code from <strong>STEP1_google_apps_script.js</strong> (in your download folder) → Replace <code>YOUR_GOOGLE_SHEET_ID_HERE</code> with your Sheet ID → Click <strong>Deploy → New Deployment → Web App</strong> → Execute as: Me, Access: Anyone → Copy the Web App URL.</div>
+            </div>
+          </div>
+          <div class="setup-step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Enter your Web App URL here</div>
+              <div class="fg" style="margin-top:8px;"><label>Google Apps Script Web App URL</label><input id="cfg-api" placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" style="font-size:12px;"/></div>
+              <button class="btn btn-p" style="margin-top:8px;" onclick="saveAndTestAPI()">Save & Test Connection</button>
+              <div id="api-test-result" style="margin-top:8px;font-size:12px;"></div>
+            </div>
+          </div>
+          <div class="setup-step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <div class="step-title">Set up all sheet tabs automatically</div>
+              <div class="step-desc">Click below to create all the tabs (Customers, Leads, Jobs, etc.) in your Google Sheet with the correct columns. Do this once after connecting.</div>
+              <button class="btn btn-p" style="margin-top:8px;" onclick="runSetupSheets()">Create All Sheet Tabs</button>
+              <div id="setup-result" style="margin-top:8px;font-size:12px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Exotel Automated Calling</span></div>
+        <div class="card-body">
+          <div class="setup-step">
+            <div class="step-num">1</div>
+            <div class="step-body"><div class="step-title">Sign up for Exotel</div><div class="step-desc">Go to <strong>exotel.com</strong> → Sign up → Choose Outbound Calling plan (~₹2,500/month). You'll get a virtual number that shows on customer phones as your dealership number.</div></div>
+          </div>
+          <div class="setup-step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Enter Exotel credentials</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+                <div class="fg"><label>Account SID</label><input id="cfg-sid" placeholder="From Exotel dashboard"/></div>
+                <div class="fg"><label>API Key</label><input id="cfg-key" placeholder="From Exotel Settings → API"/></div>
+                <div class="fg"><label>API Token</label><input id="cfg-token" type="password" placeholder="From Exotel Settings → API"/></div>
+                <div class="fg"><label>Virtual Number</label><input id="cfg-phone" placeholder="+914000000000"/></div>
+              </div>
+              <button class="btn btn-p" style="margin-top:10px;" onclick="saveExotel()">Save Exotel Config</button>
+            </div>
+          </div>
+          <div class="setup-step" style="border-bottom:none">
+            <div class="step-num">3</div>
+            <div class="step-body"><div class="step-title">Webhook URL for Exotel</div><div class="step-desc">In Exotel dashboard, set the Status Callback URL to:<br><code id="webhook-url" style="word-break:break-all;">YOUR_APPS_SCRIPT_URL?action=exotelWebhook</code><br>This sends call outcomes back to your CRM automatically.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Dealership Info</span></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="fg"><label>Dealership Name</label><input id="cfg-name" placeholder="AutoServ Hyderabad"/></div>
+            <div class="fg"><label>Phone Number</label><input id="cfg-dphone" placeholder="040-12345678"/></div>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label>Address</label><input id="cfg-addr" placeholder="Banjara Hills, Hyderabad"/></div>
+            <div class="fg"><label>GST Number</label><input id="cfg-gst" placeholder="36AAAAA0000A1Z5"/></div>
+          </div>
+          <button class="btn btn-p" onclick="saveDealerInfo()">Save Info</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= AI ASSISTANT ======= -->
+    <div class="view" id="view-assistant">
+      <div class="card">
+        <div class="card-header"><span class="card-title">✨ AI Assistant — Powered by Claude</span></div>
+        <div class="ai-msgs" id="ai-msgs">
+          <div class="ai-msg bot">Hi! I'm your AutoServ AI. I can write call scripts, draft WhatsApp messages, generate reports, summarise jobs, and more. What do you need?</div>
+        </div>
+        <div class="ai-quickbtns">
+          <button class="btn btn-sm" onclick="aiPrompt('Rank all my current leads by priority and tell me who to call first today at AutoServ Hyderabad and why')">🎯 Prioritise leads</button>
+          <button class="btn btn-sm" onclick="aiPrompt('Write call scripts for the top 3 leads in my AutoServ Hyderabad caller queue')">📞 Call scripts</button>
+          <button class="btn btn-sm" onclick="aiPrompt('Draft overdue follow-up WhatsApp messages for all customers with reminders at AutoServ Hyderabad')">💬 Follow-ups</button>
+          <button class="btn btn-sm" onclick="aiPrompt('Generate a monthly performance report for AutoServ Hyderabad with revenue, jobs, leads, and recommendations')">📈 Monthly report</button>
+          <button class="btn btn-sm" onclick="aiPrompt('How do I set up Exotel for automated calling at my car dealership in Hyderabad? What plan, what cost, step by step.')">⚡ Exotel guide</button>
+        </div>
+        <div class="ai-input-row">
+          <input type="text" id="ai-input" placeholder="Ask anything about your dealership…" onkeydown="if(event.key==='Enter')sendAI()"/>
+          <button class="btn btn-p" onclick="sendAI()">Send</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-body"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-p" id="modal-save-btn">Save</button></div>
+  </div>
+</div>
+
+<!-- LEAD DETAIL MODAL -->
+<div class="modal-bg" id="lead-modal">
+  <div class="modal-box" style="width:500px;">
+    <div class="modal-title" id="lm-title"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;" id="lm-badges"></div>
+    <div style="background:var(--bg);border-radius:var(--r);padding:12px;font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;" id="lm-info"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;" id="lm-btns"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeLeadModal()">Close</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ================================================================
+//  CONFIG — loaded from localStorage
+// ================================================================
+let CFG = {
+  apiUrl: '',
+  exotelSid: '', exotelKey: '', exotelToken: '', exotelPhone: '',
+  dealerName: 'AutoServ Hyderabad', dealerPhone: '', dealerAddr: '', dealerGST: '',
+};
+function loadCFG() {
+  const s = localStorage.getItem('autoserv_cfg');
+  if (s) try { CFG = {...CFG, ...JSON.parse(s)}; } catch {}
+  document.getElementById('cfg-api').value    = CFG.apiUrl      || '';
+  document.getElementById('cfg-sid').value    = CFG.exotelSid   || '';
+  document.getElementById('cfg-key').value    = CFG.exotelKey   || '';
+  document.getElementById('cfg-token').value  = CFG.exotelToken || '';
+  document.getElementById('cfg-phone').value  = CFG.exotelPhone || '';
+  document.getElementById('cfg-name').value   = CFG.dealerName  || '';
+  document.getElementById('cfg-dphone').value = CFG.dealerPhone || '';
+  document.getElementById('cfg-addr').value   = CFG.dealerAddr  || '';
+  document.getElementById('cfg-gst').value    = CFG.dealerGST   || '';
+  document.getElementById('dealership-name').textContent = CFG.dealerName || 'Hyderabad';
+  if (CFG.apiUrl) {
+    document.getElementById('conn-status').textContent = '🟢 Connected';
+    document.getElementById('conn-status').style.color = 'var(--green)';
+    document.getElementById('webhook-url').textContent = CFG.apiUrl + '?action=exotelWebhook';
+  }
+}
+function saveCFG() { localStorage.setItem('autoserv_cfg', JSON.stringify(CFG)); }
+
+// ================================================================
+//  API — Google Apps Script
+// ================================================================
+async function api(action, body={}) {
+  if (!CFG.apiUrl) return { error: 'Not connected — go to Settings first' };
+  try {
+    const url  = CFG.apiUrl + '?action=' + action;
+    const opts = body && Object.keys(body).length
+      ? { method:'POST', body: JSON.stringify({action,...body}), headers:{'Content-Type':'application/json'} }
+      : { method:'GET' };
+    const resp = await fetch(url, opts);
+    return await resp.json();
+  } catch(e) {
+    return { error: e.message };
+  }
+}
+
+// ================================================================
+//  NAVIGATION
+// ================================================================
+function nav(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + page)?.classList.add('active');
+  const titles = { dashboard:'Dashboard', customers:'Customers & Vehicles', jobs:'Service Jobs',
+    appointments:'Appointments', reminders:'Reminders', leads:'Leads', caller:'Caller Queue',
+    invoices:'Invoices', reports:'Reports', templates:'WA Templates', settings:'Settings', assistant:'AI Assistant' };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  loadPage(page);
+}
+
+// ================================================================
+//  PAGE LOADERS
+// ================================================================
+async function loadPage(page) {
+  switch(page) {
+    case 'leads':       loadLeads(); loadLeadStats(); break;
+    case 'customers':   loadCustomers(); break;
+    case 'jobs':        loadJobs(); break;
+    case 'appointments':loadAppointments(); break;
+    case 'reminders':   loadReminders(); break;
+    case 'invoices':    loadInvoices(); break;
+    case 'reports':     loadReports(); break;
+    case 'dashboard':   loadDashboard(); break;
+    case 'caller':      updateCallerUI(); break;
+  }
+}
+
+// ── LEADS ─────────────────────────────────────────────────────
+let allLeads = [];
+async function loadLeads() {
+  const res = await api('getLeads');
+  allLeads = res.rows || [];
+  renderLeadsTable(allLeads);
+  renderPipeline(allLeads);
+}
+function loadLeadStats() {
+  const hot  = allLeads.filter(l => l.priority === 'Hot').length;
+  const conv = allLeads.filter(l => l.stage === 'Converted').length;
+  document.getElementById('s-total-leads').textContent = allLeads.length;
+  document.getElementById('s-hot-leads').textContent   = hot;
+  document.getElementById('s-conv-leads').textContent  = conv;
+}
+function renderPipeline(leads) {
+  const stages = { 'New Enquiry':'new', 'Contacted':'contacted', 'Appointment Set':'appt', 'Converted':'converted' };
+  Object.entries(stages).forEach(([stage, id]) => {
+    const filtered = leads.filter(l => (l.stage||'New Enquiry') === stage);
+    document.getElementById('pc-' + id).textContent = filtered.length;
+    const col = document.getElementById('pipe-' + id);
+    if (!col) return;
+    if (!filtered.length) { col.innerHTML = '<div style="font-size:12px;color:var(--hint);text-align:center;padding:10px;">Empty</div>'; return; }
+    col.innerHTML = filtered.map(l => `
+      <div class="pipe-card" onclick="openLeadDetail(${JSON.stringify(l).replace(/"/g,'&quot;')})">
+        <div class="pipe-card-name">${l.name}</div>
+        <div class="pipe-card-sub">${l.vehicle||''} · ${l.service||''}</div>
+        <div class="pipe-card-tag">${priorityBadge(l.priority)}</div>
+      </div>`).join('');
+  });
+}
+function renderLeadsTable(leads) {
+  const wrap = document.getElementById('leads-table-wrap');
+  if (!leads.length) { wrap.innerHTML = '<div class="empty"><div class="empty-icon">🎯</div><div class="empty-text">No leads yet. Add your first lead!</div></div>'; return; }
+  wrap.innerHTML = `<table><thead><tr><th>Name</th><th>Phone</th><th>Vehicle & Service</th><th>Source</th><th>Priority</th><th>Stage</th><th>Actions</th></tr></thead><tbody>${
+    leads.map(l => `<tr>
+      <td><strong>${l.name}</strong></td>
+      <td>${l.phone||'—'}</td>
+      <td>${l.vehicle||''} ${l.service ? '· '+l.service : ''}</td>
+      <td>${l.source ? `<span class="badge b-blue">${l.source}</span>` : '—'}</td>
+      <td>${priorityBadge(l.priority)}</td>
+      <td>${stageBadge(l.stage)}</td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="btn btn-p btn-sm" onclick="addToQueue(${JSON.stringify(l).replace(/"/g,'&quot;')})">+ Queue</button>
+        <button class="btn btn-ai btn-sm" onclick="aiPrompt('Write a personalised outbound call script for AutoServ Hyderabad to call ${l.name} about their ${l.vehicle||''} ${l.service||''} enquiry. Friendly, under 90 seconds.')">✨ Script</button>
+        <button class="btn btn-sm" onclick="moveLead('${l.id}','Converted')">✓ Convert</button>
+      </div></td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+async function moveLead(id, stage) {
+  await api('updateLead', { id, stage });
+  loadLeads();
+  showToast('Lead updated to ' + stage);
+}
+function priorityBadge(p) {
+  const m = {Hot:'b-red',Warm:'b-amber',Cold:'b-gray'};
+  return `<span class="badge ${m[p]||'b-gray'}">${p||'—'}</span>`;
+}
+function stageBadge(s) {
+  const m = {'New Enquiry':'b-amber','Contacted':'b-blue','Appointment Set':'b-teal','Converted':'b-green'};
+  return `<span class="badge ${m[s]||'b-gray'}">${s||'New Enquiry'}</span>`;
+}
+
+// ── CUSTOMERS ─────────────────────────────────────────────────
+async function loadCustomers() {
+  const res = await api('getCustomers');
+  const rows = res.rows || [];
+  const wrap = document.getElementById('customers-wrap');
+  if (!rows.length) { wrap.innerHTML = '<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">No customers yet. Add your first customer!</div></div>'; return; }
+  wrap.innerHTML = `<table><thead><tr><th>Name</th><th>Phone</th><th>Vehicle</th><th>Reg No.</th><th>Odometer</th><th>Action</th></tr></thead><tbody>${
+    rows.map(r => `<tr>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.phone||'—'}</td>
+      <td>${r.vehicle||'—'} ${r.vehicleYear ? r.vehicleYear : ''}</td>
+      <td><code style="font-size:12px;">${r.regNumber||'—'}</code></td>
+      <td>${r.odometer ? r.odometer+' km' : '—'}</td>
+      <td><button class="btn btn-ai btn-sm" onclick="aiPrompt('Show full service profile and history summary for customer ${r.name}, ${r.vehicle||''} at AutoServ Hyderabad')">✨ View</button></td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+
+// ── JOBS ──────────────────────────────────────────────────────
+let allJobs = [];
+async function loadJobs(filter) {
+  const res = await api('getJobs');
+  allJobs = res.rows || [];
+  renderJobsTable(filter || 'all');
+}
+function filterJobs(f, el) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  renderJobsTable(f);
+}
+function renderJobsTable(filter) {
+  const rows = filter === 'all' ? allJobs : allJobs.filter(j => j.status === filter);
+  const wrap = document.getElementById('jobs-wrap');
+  if (!rows.length) { wrap.innerHTML = '<div class="empty"><div class="empty-icon">⚙️</div><div class="empty-text">No jobs found.</div></div>'; return; }
+  wrap.innerHTML = `<table><thead><tr><th>Job #</th><th>Customer</th><th>Vehicle</th><th>Work Type</th><th>Technician</th><th>Status</th><th>Action</th></tr></thead><tbody>${
+    rows.map(r => `<tr>
+      <td><strong>${r.jobNumber||r.id}</strong></td>
+      <td>${r.customerName||'—'}</td>
+      <td>${r.vehicle||'—'}</td>
+      <td>${r.workType||'—'}</td>
+      <td>${r.technician||'—'}</td>
+      <td>${jobStatusBadge(r.status)}</td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="btn btn-ai btn-sm" onclick="aiPrompt('Draft a job status update WhatsApp for ${r.customerName||'customer'} about their ${r.vehicle||'vehicle'} ${r.workType||'service'} at AutoServ Hyderabad')">✨ Update</button>
+        <button class="btn btn-sm" onclick="markJobDone('${r.id}')">✓ Done</button>
+      </div></td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+function jobStatusBadge(s) {
+  const m = {Complete:'b-green','In Progress':'b-amber',Urgent:'b-red','Awaiting Parts':'b-blue'};
+  return `<span class="badge ${m[s]||'b-gray'}">${s||'—'}</span>`;
+}
+async function markJobDone(id) {
+  await api('updateJob', { id, status:'Complete', endDate: new Date().toISOString() });
+  loadJobs();
+  showToast('Job marked complete');
+}
+
+// ── APPOINTMENTS ──────────────────────────────────────────────
+async function loadAppointments() {
+  const res = await api('getAppointments');
+  const rows = res.rows || [];
+  const today = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('appt-date-title').textContent = 'Appointments — ' + today;
+  const wrap = document.getElementById('appts-wrap');
+  if (!rows.length) { wrap.innerHTML = '<div class="empty"><div class="empty-icon">📅</div><div class="empty-text">No appointments. Book your first one!</div></div>'; return; }
+  wrap.innerHTML = `<table><thead><tr><th>Date</th><th>Time</th><th>Customer</th><th>Vehicle</th><th>Service</th><th>Status</th><th>Action</th></tr></thead><tbody>${
+    rows.map(r => `<tr>
+      <td>${r.date||'—'}</td><td>${r.time||'—'}</td>
+      <td><strong>${r.customerName||'—'}</strong></td>
+      <td>${r.vehicle||'—'}</td>
+      <td>${r.service||'—'}</td>
+      <td><span class="badge ${r.status==='Confirmed'?'b-green':r.status==='Pending'?'b-amber':'b-gray'}">${r.status||'Pending'}</span></td>
+      <td><button class="btn btn-ai btn-sm" onclick="aiPrompt('Draft appointment confirmation WhatsApp for ${r.customerName||'customer'} for ${r.service||'service'} on ${r.date||''} at ${r.time||''} at AutoServ Hyderabad')">✨ Confirm</button></td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+
+// ── REMINDERS ─────────────────────────────────────────────────
+async function loadReminders() {
+  const res = await api('getReminders');
+  const rows = res.rows || [];
+  const wrap = document.getElementById('reminders-wrap');
+  if (!rows.length) { wrap.innerHTML = '<div class="empty"><div class="empty-icon">🔔</div><div class="empty-text">No reminders yet.</div></div>'; return; }
+  wrap.innerHTML = `<table><thead><tr><th>Customer</th><th>Vehicle</th><th>Reminder</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead><tbody>${
+    rows.map(r => `<tr>
+      <td><strong>${r.customerName||'—'}</strong></td>
+      <td>${r.vehicle||'—'}</td>
+      <td>${r.reminderType||'—'}</td>
+      <td>${r.dueDate||'—'}</td>
+      <td><span class="badge ${r.status==='Overdue'?'b-red':r.status==='Today'?'b-amber':'b-green'}">${r.status||'—'}</span></td>
+      <td><button class="btn btn-ai btn-sm" onclick="aiPrompt('Draft a WhatsApp follow-up for ${r.customerName||'customer'} about ${r.reminderType||'service reminder'} for their ${r.vehicle||'vehicle'} at AutoServ Hyderabad')">✨ Draft</button></td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+
+// ── INVOICES ──────────────────────────────────────────────────
+async function loadInvoices() {
+  const res = await api('getInvoices');
+  const rows = res.rows || [];
+  const wrap = document.getElementById('invoices-wrap');
+  if (!rows.length) { wrap.innerHTML = '<div class="empty"><div class="empty-icon">🧾</div><div class="empty-text">No invoices yet.</div></div>'; return; }
+  const paid    = rows.filter(i => i.status==='Paid').reduce((s,i) => s+(parseFloat(i.total)||0), 0);
+  const pending = rows.filter(i => i.status==='Pending').reduce((s,i) => s+(parseFloat(i.total)||0), 0);
+  document.getElementById('inv-total').textContent   = '₹' + (paid+pending).toLocaleString('en-IN');
+  document.getElementById('inv-paid').textContent    = '₹' + paid.toLocaleString('en-IN');
+  document.getElementById('inv-pending').textContent = '₹' + pending.toLocaleString('en-IN');
+  wrap.innerHTML = `<table><thead><tr><th>Invoice #</th><th>Customer</th><th>Vehicle</th><th>Service</th><th>Amount</th><th>GST</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody>${
+    rows.map(r => `<tr>
+      <td><strong>${r.invoiceNumber||r.id}</strong></td>
+      <td>${r.customerName||'—'}</td>
+      <td>${r.vehicle||'—'}</td>
+      <td>${r.service||'—'}</td>
+      <td>₹${r.amount||'0'}</td>
+      <td>₹${r.gst||'0'}</td>
+      <td><strong>₹${r.total||'0'}</strong></td>
+      <td><span class="badge ${r.status==='Paid'?'b-green':'b-amber'}">${r.status||'Pending'}</span></td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="btn btn-ai btn-sm" onclick="aiPrompt('Draft a WhatsApp invoice message for ${r.customerName||'customer'} for invoice ${r.invoiceNumber||r.id} total ₹${r.total||'0'} for ${r.service||'service'} at AutoServ Hyderabad')">✨ Share</button>
+        ${r.status!=='Paid' ? `<button class="btn btn-sm" onclick="markPaid('${r.id}')">✓ Paid</button>` : ''}
+      </div></td>
+    </tr>`).join('')
+  }</tbody></table>`;
+}
+async function markPaid(id) {
+  await api('updateInvoice', { id, status:'Paid', paidDate: new Date().toISOString() });
+  loadInvoices();
+  showToast('Invoice marked as paid');
+}
+
+// ── REPORTS ───────────────────────────────────────────────────
+async function loadReports() {
+  const [jobsRes, invoicesRes, leadsRes, callRes] = await Promise.all([
+    api('getJobs'), api('getInvoices'), api('getLeads'), api('getCallLog')
+  ]);
+  const jobs     = jobsRes.rows     || [];
+  const invoices = invoicesRes.rows || [];
+  const leads    = leadsRes.rows    || [];
+  const calls    = callRes.rows     || [];
+
+  const rev  = invoices.filter(i=>i.status==='Paid').reduce((s,i)=>s+(parseFloat(i.total)||0),0);
+  const done = jobs.filter(j=>j.status==='Complete').length;
+  const conv = leads.length ? Math.round(leads.filter(l=>l.stage==='Converted').length/leads.length*100) : 0;
+
+  document.getElementById('r-rev').textContent   = '₹' + rev.toLocaleString('en-IN');
+  document.getElementById('r-jobs').textContent  = done;
+  document.getElementById('r-conv').textContent  = conv + '%';
+  document.getElementById('r-calls').textContent = calls.length;
+
+  // Revenue by type
+  const byType = {};
+  invoices.filter(i=>i.status==='Paid').forEach(i => {
+    const t = i.service || 'Other';
+    byType[t] = (byType[t]||0) + (parseFloat(i.total)||0);
+  });
+  const maxVal = Math.max(...Object.values(byType), 1);
+  const bars = document.getElementById('reports-bars');
+  if (!Object.keys(byType).length) { bars.innerHTML = '<div class="empty"><div class="empty-text">Add invoices to see revenue data</div></div>'; return; }
+  bars.innerHTML = Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([k,v]) =>
+    `<div class="bar-row"><span class="bar-lbl">${k.slice(0,14)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxVal*100)}%"></div></div><span class="bar-val">₹${v.toLocaleString('en-IN')}</span></div>`
+  ).join('');
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+async function loadDashboard() {
+  const [jobsR, leadsR, remR, invR] = await Promise.all([
+    api('getJobs'), api('getLeads'), api('getReminders'), api('getInvoices')
+  ]);
+  const jobs    = jobsR.rows    || [];
+  const leads   = leadsR.rows   || [];
+  const rems    = remR.rows     || [];
+  const invs    = invR.rows     || [];
+
+  const rev = invs.filter(i=>i.status==='Paid').reduce((s,i)=>s+(parseFloat(i.total)||0),0);
+  document.getElementById('d-jobs').textContent = jobs.filter(j=>j.status!=='Complete').length;
+  document.getElementById('d-jobs-sub').textContent = jobs.filter(j=>j.status==='Urgent').length + ' urgent';
+  document.getElementById('d-rev').textContent = '₹' + rev.toLocaleString('en-IN');
+  document.getElementById('d-leads').textContent = leads.filter(l=>l.priority==='Hot').length;
+  document.getElementById('d-rem').textContent = rems.filter(r=>r.status==='Overdue').length;
+
+  const recent5 = jobs.slice(-5).reverse();
+  document.getElementById('dash-jobs').innerHTML = recent5.length
+    ? `<table><thead><tr><th>Customer</th><th>Vehicle</th><th>Status</th></tr></thead><tbody>${recent5.map(j=>`<tr><td>${j.customerName||'—'}</td><td>${j.vehicle||'—'}</td><td>${jobStatusBadge(j.status)}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty" style="padding:20px;"><div class="empty-text" style="font-size:12px;">No jobs yet</div></div>';
+
+  const overdue = rems.filter(r=>r.status==='Overdue').slice(0,4);
+  document.getElementById('dash-reminders').innerHTML = overdue.length
+    ? `<table><thead><tr><th>Customer</th><th>Reminder</th><th>Action</th></tr></thead><tbody>${overdue.map(r=>`<tr><td>${r.customerName||'—'}</td><td><span class="badge b-red">${r.reminderType||'—'}</span></td><td><button class="btn btn-ai btn-sm" onclick="aiPrompt('Draft WhatsApp follow-up for ${r.customerName||'customer'} about ${r.reminderType||'reminder'} at AutoServ Hyderabad')">✨ Draft</button></td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty" style="padding:20px;"><div class="empty-text" style="font-size:12px;">No overdue reminders 🎉</div></div>';
+}
+
+// ================================================================
+//  CALLER QUEUE
+// ================================================================
+let callerQueue = [];
+let callsToday = 0, answeredToday = 0, apptsToday = 0;
+let autoOn = false;
+
+function addToQueue(lead) {
+  if (callerQueue.find(q => q.id === lead.id)) { showToast(lead.name + ' already in queue'); return; }
+  callerQueue.push(lead);
+  updateCallerUI();
+  document.getElementById('s-queue').textContent = callerQueue.length;
+  showToast(lead.name + ' added to caller queue');
+  nav('caller', document.querySelector('.nav-item:nth-child(9)'));
+}
+
+function updateCallerUI() {
+  document.getElementById('qs-queue').textContent    = callerQueue.length;
+  document.getElementById('qs-called').textContent   = callsToday;
+  document.getElementById('qs-answered').textContent = answeredToday;
+  document.getElementById('qs-appts').textContent    = apptsToday;
+
+  const body = document.getElementById('queue-body');
+  if (!callerQueue.length) {
+    body.innerHTML = '<div class="empty"><div class="empty-icon">📞</div><div class="empty-text">Queue is empty<br><small>Add leads from the Leads page</small></div></div>';
+    return;
+  }
+  body.innerHTML = callerQueue.map((l, i) => {
+    const initials = l.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+    const bg = {Hot:'#FCEBEB',Warm:'#FAEEDA',Cold:'#F1EFE8'}[l.priority]||'#F1EFE8';
+    const col = {Hot:'#A32D2D',Warm:'#854F0B',Cold:'#5F5E5A'}[l.priority]||'#5F5E5A';
+    return `<div class="call-row" id="crow-${i}">
+      <div class="avatar" style="background:${bg};color:${col};">${initials}</div>
+      <div class="call-info"><div class="call-name">${l.name}</div><div class="call-meta">${l.phone||'—'} · ${l.service||''} — ${l.vehicle||''}</div></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        ${priorityBadge(l.priority)}
+        <button class="btn btn-p btn-sm" onclick="triggerCall(${i})">📞 Call</button>
+        <button class="btn btn-ai btn-sm" onclick="aiPrompt('Write a personalised outbound call script for AutoServ Hyderabad to call ${l.name} about their ${l.vehicle||''} ${l.service||''} enquiry. Friendly, under 90 seconds.')">✨</button>
+        <button class="btn btn-sm" onclick="removeFromQueue(${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function removeFromQueue(i) {
+  callerQueue.splice(i, 1);
+  updateCallerUI();
+}
+
+async function triggerCall(idx) {
+  const lead = callerQueue[idx];
+  if (!lead) return;
+  const row = document.getElementById('crow-' + idx);
+  const actDiv = row?.querySelector('div:last-child');
+  if (actDiv) actDiv.innerHTML = '<span class="badge b-amber pulsing">📞 Calling…</span>';
+
+  const exotelConnected = CFG.exotelSid && CFG.exotelKey && CFG.exotelToken && CFG.exotelPhone;
+
+  if (exotelConnected) {
+    // REAL EXOTEL CALL
+    try {
+      const authStr = btoa(CFG.exotelKey + ':' + CFG.exotelToken);
+      const url = `https://${CFG.exotelSid}.api.exotel.com/v1/Accounts/${CFG.exotelSid}/Calls/connect`;
+      const payload = new URLSearchParams({
+        From: lead.phone,
+        To: CFG.exotelPhone,
+        CallerId: CFG.exotelPhone,
+        StatusCallback: CFG.apiUrl + '?action=exotelWebhook',
+        CustomField: JSON.stringify({ leadId: lead.id, name: lead.name, service: lead.service, vehicle: lead.vehicle }),
+        TimeLimit: '180',
+        TimeOut: '30',
+        Record: 'true',
+      });
+      const resp = await fetch(url, { method:'POST', headers:{ 'Authorization':'Basic '+authStr, 'Content-Type':'application/x-www-form-urlencoded' }, body: payload });
+      const data = await resp.json();
+      const sid = data?.Call?.Sid;
+      logCall(lead, sid ? 'initiated' : 'failed', sid);
+      if (actDiv) actDiv.innerHTML = sid ? '<span class="badge b-green">✓ Call placed</span>' : '<span class="badge b-red">✗ Failed</span>';
+      showToast(sid ? 'Call placed to ' + lead.name : 'Exotel error — check credentials');
+    } catch(e) {
+      if (actDiv) actDiv.innerHTML = '<span class="badge b-red">✗ Error</span>';
+      showToast('Call error: ' + e.message);
+    }
+  } else {
+    // SIMULATE (no Exotel yet)
+    setTimeout(() => {
+      const outcomes = ['Answered — booking appointment','No answer — retry in 2h','Interested — sending quote','Callback requested'];
+      const o = outcomes[Math.floor(Math.random() * outcomes.length)];
+      const won = o.includes('booking') || o.includes('Interested');
+      if (actDiv) actDiv.innerHTML = `<span class="badge ${won?'b-green':'b-gray'}" style="font-size:11px;">${o}</span>`;
+      callsToday++; if (won) { answeredToday++; apptsToday++; }
+      logCall(lead, o);
+      updateCallerUI();
+    }, 2500);
+  }
+}
+
+function logCall(lead, outcome, callSid) {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'});
+  const initials = lead.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  const won = outcome && (outcome.includes('booking')||outcome.includes('Interested'));
+  const entry = `<div class="call-row">
+    <div class="avatar" style="background:${won?'#EAF3DE':'#F1EFE8'};color:${won?'#3B6D11':'#5F5E5A'};">${initials}</div>
+    <div class="call-info"><div class="call-name">${lead.name}</div><div class="call-meta">${timeStr} · ${outcome||'initiated'}</div></div>
+    <span class="badge ${won?'b-green':'b-gray'}">${won?'Answered':'No answer'}</span>
+  </div>`;
+  const logBody = document.getElementById('call-log-body');
+  if (logBody.querySelector('.empty')) logBody.innerHTML = '';
+  logBody.insertAdjacentHTML('afterbegin', entry);
+  // Save to Sheets
+  api('addCallLog', { leadId:lead.id, customerName:lead.name, phone:lead.phone, status:outcome, callSid:callSid||'', outcome });
+}
+
+let autoTimer;
+function toggleAuto() {
+  autoOn = !autoOn;
+  const btn = document.getElementById('auto-btn');
+  btn.textContent = autoOn ? '⏹ Stop Auto' : '▶ Start Auto';
+  btn.className = autoOn ? 'btn btn-red btn-sm' : 'btn btn-p btn-sm';
+  if (autoOn) {
+    showToast('Auto-caller started — calling every 45s');
+    let idx = 0;
+    autoTimer = setInterval(() => {
+      if (!callerQueue.length || idx >= callerQueue.length) { toggleAuto(); return; }
+      triggerCall(idx++);
+    }, 45000);
+    if (callerQueue.length) triggerCall(0), idx = 1; // call first immediately
+  } else {
+    clearInterval(autoTimer);
+    showToast('Auto-caller stopped');
+  }
+}
+
+function genScript() {
+  const name   = document.getElementById('script-name').value.trim();
+  const detail = document.getElementById('script-detail').value.trim();
+  if (!name || !detail) { showToast('Enter name and vehicle details first'); return; }
+  aiPrompt(`Write a personalised outbound call script for AutoServ Hyderabad to call ${name} about their ${detail} enquiry. Friendly tone, mention free diagnosis, under 90 seconds, include objection handling.`);
+}
+
+function aiAllScripts() {
+  if (!callerQueue.length) { showToast('Queue is empty'); return; }
+  const list = callerQueue.map(l => `${l.name} — ${l.vehicle||''} ${l.service||''}`).join(', ');
+  aiPrompt(`Write short outbound call scripts for AutoServ Hyderabad for these leads: ${list}. One script per lead, numbered, under 60 seconds each.`);
+}
+
+// ================================================================
+//  LEAD DETAIL MODAL
+// ================================================================
+function openLeadDetail(lead) {
+  if (typeof lead === 'string') try { lead = JSON.parse(lead.replace(/&quot;/g,'"')); } catch {}
+  document.getElementById('lm-title').textContent = lead.name || 'Lead Detail';
+  document.getElementById('lm-badges').innerHTML = [
+    priorityBadge(lead.priority),
+    `<span class="badge b-blue">${lead.source||'—'}</span>`,
+    stageBadge(lead.stage),
+  ].join('');
+  document.getElementById('lm-info').innerHTML =
+    `<strong>📱 ${lead.phone||'—'}</strong><br>${lead.vehicle||''} ${lead.service ? '· '+lead.service : ''}<br>${lead.notes ? '<em>'+lead.notes+'</em>' : ''}`;
+  document.getElementById('lm-btns').innerHTML = `
+    <button class="btn btn-ai" onclick="closeLeadModal();aiPrompt('Write a personalised outbound call script for AutoServ Hyderabad to call ${(lead.name||'').replace(/'/g,"\\'")} about their ${(lead.vehicle||'').replace(/'/g,"\\'")} ${(lead.service||'').replace(/'/g,"\\'")} enquiry. Friendly, under 90 seconds.')">✨ Call Script</button>
+    <button class="btn btn-p" onclick="closeLeadModal();addToQueue(${JSON.stringify(lead).replace(/"/g,'&quot;')})">+ Add to Queue</button>
+    <button class="btn btn-ai" onclick="closeLeadModal();aiPrompt('Draft a WhatsApp follow-up for ${(lead.name||'').replace(/'/g,"\\'")} about their ${(lead.vehicle||'').replace(/'/g,"\\'")} ${(lead.service||'').replace(/'/g,"\\'")} at AutoServ Hyderabad')">✨ WhatsApp</button>`;
+  document.getElementById('lead-modal').classList.add('open');
+}
+function closeLeadModal() { document.getElementById('lead-modal').classList.remove('open'); }
+document.getElementById('lead-modal').addEventListener('click', e => { if (e.target===document.getElementById('lead-modal')) closeLeadModal(); });
+
+// ================================================================
+//  MODALS (Add / Edit forms)
+// ================================================================
+const modalForms = {
+  'add-lead': {
+    title: 'Add New Lead',
+    fields: () => `
+      <div class="form-row">
+        <div class="fg"><label>Full Name *</label><input id="f-name" placeholder="Vikram Singh" required/></div>
+        <div class="fg"><label>Phone *</label><input id="f-phone" placeholder="+91 94400 11223" required/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Vehicle</label><input id="f-vehicle" placeholder="Scorpio 2020"/></div>
+        <div class="fg"><label>Service Interest</label><input id="f-service" placeholder="AC service"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Source</label><select id="f-source"><option>Website</option><option>Walk-in</option><option>Referral</option><option>Instagram</option><option>Google Ads</option><option>Just Dial</option><option>Phone</option></select></div>
+        <div class="fg"><label>Priority</label><select id="f-priority"><option>Hot</option><option>Warm</option><option>Cold</option></select></div>
+      </div>
+      <div class="form-full fg"><label>Notes</label><textarea id="f-notes" placeholder="Details about the enquiry…"></textarea></div>`,
+    save: () => api('addLead', {
+      name: v('f-name'), phone: v('f-phone'), vehicle: v('f-vehicle'),
+      service: v('f-service'), source: v('f-source'), priority: v('f-priority'),
+      notes: v('f-notes'), stage: 'New Enquiry',
+    }).then(() => { loadLeads(); showToast('Lead added!'); })
+  },
+  'add-customer': {
+    title: 'Add New Customer',
+    fields: () => `
+      <div class="form-row">
+        <div class="fg"><label>Full Name *</label><input id="f-name" placeholder="Ravi Kumar" required/></div>
+        <div class="fg"><label>Phone *</label><input id="f-phone" placeholder="+91 98765 43210" required/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Email</label><input id="f-email" placeholder="ravi@email.com"/></div>
+        <div class="fg"><label>Vehicle</label><input id="f-vehicle" placeholder="Maruti Swift"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Year</label><input id="f-year" placeholder="2019"/></div>
+        <div class="fg"><label>Reg Number</label><input id="f-reg" placeholder="KA-01-AB-1234"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Odometer (km)</label><input id="f-odo" placeholder="45000"/></div>
+        <div class="fg"><label>Fuel Type</label><select id="f-fuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option></select></div>
+      </div>`,
+    save: () => api('addCustomer', {
+      name:v('f-name'), phone:v('f-phone'), email:v('f-email'), vehicle:v('f-vehicle'),
+      vehicleYear:v('f-year'), regNumber:v('f-reg'), odometer:v('f-odo'), fuelType:v('f-fuel'),
+    }).then(() => { loadCustomers(); showToast('Customer added!'); })
+  },
+  'add-job': {
+    title: 'New Service Job',
+    fields: () => `
+      <div class="form-row">
+        <div class="fg"><label>Customer Name</label><input id="f-cname" placeholder="Arjun Reddy"/></div>
+        <div class="fg"><label>Vehicle</label><input id="f-vehicle" placeholder="Fortuner 2021"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Job Number</label><input id="f-jobno" placeholder="#J-1044"/></div>
+        <div class="fg"><label>Work Type</label><input id="f-work" placeholder="Engine overhaul"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Technician</label><input id="f-tech" placeholder="Suresh B."/></div>
+        <div class="fg"><label>Status</label><select id="f-status"><option>In Progress</option><option>Urgent</option><option>Awaiting Parts</option><option>Complete</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Est. Cost (₹)</label><input id="f-cost" placeholder="15000"/></div>
+        <div class="fg"><label>Priority</label><select id="f-priority"><option>Normal</option><option>Urgent</option></select></div>
+      </div>
+      <div class="form-full fg"><label>Notes</label><textarea id="f-notes" placeholder="Job details…"></textarea></div>`,
+    save: () => api('addJob', {
+      customerName:v('f-cname'), vehicle:v('f-vehicle'), jobNumber:v('f-jobno'),
+      workType:v('f-work'), technician:v('f-tech'), status:v('f-status'),
+      estimatedCost:v('f-cost'), priority:v('f-priority'), notes:v('f-notes'),
+      startDate: new Date().toISOString(),
+    }).then(() => { loadJobs(); showToast('Job created!'); })
+  },
+  'add-appt': {
+    title: 'Book Appointment',
+    fields: () => `
+      <div class="form-row">
+        <div class="fg"><label>Customer Name</label><input id="f-cname" placeholder="Mohan Das"/></div>
+        <div class="fg"><label>Phone</label><input id="f-phone" placeholder="+91 99990 12345"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Vehicle</label><input id="f-vehicle" placeholder="Honda City 2020"/></div>
+        <div class="fg"><label>Service</label><input id="f-service" placeholder="Oil Change"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Date</label><input id="f-date" type="date"/></div>
+        <div class="fg"><label>Time</label><input id="f-time" type="time" value="10:00"/></div>
+      </div>`,
+    save: () => api('addAppointment', {
+      customerName:v('f-cname'), phone:v('f-phone'), vehicle:v('f-vehicle'),
+      service:v('f-service'), date:v('f-date'), time:v('f-time'), status:'Pending',
+    }).then(() => { loadAppointments(); showToast('Appointment booked!'); })
+  },
+  'add-invoice': {
+    title: 'New Invoice',
+    fields: () => `
+      <div class="form-row">
+        <div class="fg"><label>Invoice Number</label><input id="f-invno" placeholder="#INV-1042"/></div>
+        <div class="fg"><label>Customer Name</label><input id="f-cname" placeholder="Arjun Reddy"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Vehicle</label><input id="f-vehicle" placeholder="Fortuner 2021"/></div>
+        <div class="fg"><label>Service</label><input id="f-service" placeholder="Engine overhaul"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Amount (₹, excl GST)</label><input id="f-amt" placeholder="27500" oninput="calcGST()"/></div>
+        <div class="fg"><label>GST 18% (auto)</label><input id="f-gst" placeholder="4950" readonly/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Total (₹, incl GST)</label><input id="f-total" placeholder="32450" readonly/></div>
+        <div class="fg"><label>Status</label><select id="f-status"><option>Pending</option><option>Paid</option></select></div>
+      </div>`,
+    save: () => api('addInvoice', {
+      invoiceNumber:v('f-invno'), customerName:v('f-cname'), vehicle:v('f-vehicle'),
+      service:v('f-service'), amount:v('f-amt'), gst:v('f-gst'), total:v('f-total'), status:v('f-status'),
+    }).then(() => { loadInvoices(); showToast('Invoice created!'); })
+  },
+  'add-reminder': {
+    title: 'Add Reminder',
+    fields: () => `
+      <div class="form-row">
+        <div class="fg"><label>Customer Name</label><input id="f-cname" placeholder="Ravi Kumar"/></div>
+        <div class="fg"><label>Vehicle</label><input id="f-vehicle" placeholder="Swift 2019"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Reminder Type</label><input id="f-type" placeholder="Annual service due"/></div>
+        <div class="fg"><label>Due Date</label><input id="f-date" type="date"/></div>
+      </div>`,
+    save: () => api('addReminder', {
+      customerName:v('f-cname'), vehicle:v('f-vehicle'), reminderType:v('f-type'),
+      dueDate:v('f-date'), status:'Pending',
+    }).then(() => { loadReminders(); showToast('Reminder added!'); })
+  },
+};
+
+function v(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+function calcGST() {
+  const amt = parseFloat(v('f-amt')) || 0;
+  const gst = Math.round(amt * 0.18);
+  const total = amt + gst;
+  const gstEl = document.getElementById('f-gst'); if (gstEl) gstEl.value = gst;
+  const totalEl = document.getElementById('f-total'); if (totalEl) totalEl.value = total;
+}
+
+let currentModalSave = null;
+function openModal(type) {
+  const m = modalForms[type];
+  if (!m) return;
+  document.getElementById('modal-title').textContent = m.title;
+  document.getElementById('modal-body').innerHTML = m.fields();
+  currentModalSave = m.save;
+  document.getElementById('modal-bg').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+document.getElementById('modal-save-btn').onclick = async () => {
+  if (!CFG.apiUrl) { showToast('Connect to Google Sheets in Settings first'); return; }
+  const btn = document.getElementById('modal-save-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span>Saving…';
+  try { await currentModalSave?.(); closeModal(); }
+  catch(e) { showToast('Error: ' + e.message); }
+  btn.disabled = false; btn.textContent = 'Save';
+};
+document.getElementById('modal-bg').addEventListener('click', e => { if (e.target===document.getElementById('modal-bg')) closeModal(); });
+
+// ================================================================
+//  SEARCH
+// ================================================================
+let searchCache = [];
+async function buildSearchCache() {
+  const [c, l, j] = await Promise.all([api('getCustomers'), api('getLeads'), api('getJobs')]);
+  searchCache = [
+    ...(c.rows||[]).map(r => ({ label:r.name, meta:`Customer · ${r.vehicle||''} · ${r.regNumber||''}`, action:()=>aiPrompt('Show full service profile for '+r.name+' at AutoServ Hyderabad') })),
+    ...(l.rows||[]).map(r => ({ label:r.name, meta:`Lead · ${r.vehicle||''} · ${r.priority||''}`, action:()=>openLeadDetail(r) })),
+    ...(j.rows||[]).map(r => ({ label:(r.jobNumber||r.id)+' — '+r.workType, meta:`Job · ${r.customerName||''} · ${r.status||''}`, action:()=>nav('jobs',null) })),
+  ];
+}
+function liveSearch(val) {
+  const drop = document.getElementById('search-drop');
+  if (!val || val.length < 2) { drop.style.display='none'; return; }
+  const hits = searchCache.filter(d => d.label.toLowerCase().includes(val.toLowerCase()) || d.meta.toLowerCase().includes(val.toLowerCase())).slice(0, 8);
+  if (!hits.length) { drop.style.display='none'; return; }
+  drop.innerHTML = hits.map((h,i) => `<div class="sr-item" onclick="_srClick(${i})"><div class="sr-name">${h.label}</div><div class="sr-meta">${h.meta}</div></div>`).join('');
+  drop._hits = hits;
+  drop.style.display = 'block';
+}
+function _srClick(i) {
+  const drop = document.getElementById('search-drop');
+  drop._hits[i].action();
+  drop.style.display='none';
+  document.getElementById('gsearch').value='';
+}
+document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) document.getElementById('search-drop').style.display='none'; });
+
+// ================================================================
+//  SETTINGS
+// ================================================================
+async function saveAndTestAPI() {
+  const url = document.getElementById('cfg-api').value.trim();
+  if (!url) { showToast('Enter the Apps Script URL first'); return; }
+  CFG.apiUrl = url;
+  saveCFG();
+  document.getElementById('api-test-result').innerHTML = '<span class="loader"></span> Testing…';
+  const res = await api('getStats');
+  if (res.error) {
+    document.getElementById('api-test-result').innerHTML = '❌ Error: ' + res.error + '. Check your deployment settings.';
+  } else {
+    document.getElementById('api-test-result').innerHTML = '✅ Connected! Google Sheets is live.';
+    document.getElementById('conn-status').textContent = '🟢 Connected';
+    document.getElementById('conn-status').style.color = 'var(--green)';
+    document.getElementById('webhook-url').textContent = url + '?action=exotelWebhook';
+    buildSearchCache();
+    showToast('Connected to Google Sheets!');
+  }
+}
+async function runSetupSheets() {
+  document.getElementById('setup-result').innerHTML = '<span class="loader"></span> Creating sheet tabs…';
+  const res = await api('setupSheets');
+  document.getElementById('setup-result').innerHTML = res.success
+    ? '✅ All sheet tabs created! Open your Google Sheet to see them.'
+    : '❌ Error: ' + res.error;
+}
+function saveExotel() {
+  CFG.exotelSid   = document.getElementById('cfg-sid').value.trim();
+  CFG.exotelKey   = document.getElementById('cfg-key').value.trim();
+  CFG.exotelToken = document.getElementById('cfg-token').value.trim();
+  CFG.exotelPhone = document.getElementById('cfg-phone').value.trim();
+  saveCFG();
+  const warn = document.getElementById('exotel-warn');
+  if (warn) { warn.className='banner banner-ok'; warn.querySelector('div').innerHTML='<div style="font-weight:700;color:var(--green-t);">Exotel connected ✓</div><div style="font-size:12px;color:var(--green-t);">Real automated calling is active</div>'; }
+  showToast('Exotel config saved! Real calling enabled.');
+}
+function saveDealerInfo() {
+  CFG.dealerName  = document.getElementById('cfg-name').value.trim();
+  CFG.dealerPhone = document.getElementById('cfg-dphone').value.trim();
+  CFG.dealerAddr  = document.getElementById('cfg-addr').value.trim();
+  CFG.dealerGST   = document.getElementById('cfg-gst').value.trim();
+  saveCFG();
+  document.getElementById('dealership-name').textContent = CFG.dealerName;
+  showToast('Dealership info saved!');
+}
+
+// ================================================================
+//  AI ASSISTANT
+// ================================================================
+function aiPrompt(prompt) {
+  nav('assistant', document.querySelector('.nav-item:last-child'));
+  addAIMsg(prompt, 'user');
+  callClaude(prompt);
+}
+function sendAI() {
+  const inp = document.getElementById('ai-input');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  addAIMsg(q, 'user');
+  callClaude(q);
+}
+function addAIMsg(text, role) {
+  const box = document.getElementById('ai-msgs');
+  const d = document.createElement('div');
+  d.className = 'ai-msg ' + (role==='user'?'user':'bot');
+  d.textContent = text;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  return d;
+}
+async function callClaude(msg) {
+  const typing = addAIMsg('Thinking…', 'bot');
+  typing.classList.add('typing');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are the AI assistant for ${CFG.dealerName||'AutoServ'}, an automotive service dealership in Hyderabad, India. Help with: outbound call scripts (friendly, under 90s), WhatsApp follow-up messages (warm, professional, English or English/Telugu), monthly reports, job updates, invoice summaries, lead prioritisation, and Exotel setup. Dealership phone: ${CFG.dealerPhone||'your number'}. Be concise and practical.`,
+        messages: [{ role: 'user', content: msg }]
+      })
+    });
+    const data = await res.json();
+    typing.classList.remove('typing');
+    typing.textContent = data.content?.find(b=>b.type==='text')?.text || 'No response.';
+  } catch(e) {
+    typing.classList.remove('typing');
+    typing.textContent = 'Connection error. Please try again.';
+  }
+  document.getElementById('ai-msgs').scrollTop = 99999;
+}
+
+async function aiPrioritiseLeads() {
+  if (!allLeads.length) { showToast('No leads to prioritise'); return; }
+  const summary = allLeads.slice(0,10).map(l=>`${l.name} (${l.vehicle||''} ${l.service||''}, ${l.priority||''})`).join(', ');
+  aiPrompt(`Rank these leads by call priority for AutoServ Hyderabad and explain why each is ranked that way: ${summary}`);
+}
+
+// ================================================================
+//  TOAST
+// ================================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ================================================================
+//  INIT
+// ================================================================
+window.addEventListener('load', () => {
+  loadCFG();
+  nav('leads', document.querySelector('.nav-item:nth-child(8)'));
+  if (CFG.apiUrl) buildSearchCache();
+});
+</script>
+</body>
+</html>
